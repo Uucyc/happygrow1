@@ -1,5 +1,21 @@
+# deps & build output
 node_modules/
-.next/
 dist/
+
+# local secrets
+.env
+
+# python (happygrow-bot)
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.db
+
+# editor / OS noise
+.DS_Store
+.idea/
+.vscode/
+.next/
 build/
 *.log
