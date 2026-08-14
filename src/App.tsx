@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useGame } from "./game/useGame";
 import Hud from "./components/Hud";
 import Farm from "./components/Farm";
+import FieldManual from "./components/FieldManual";
 import SidePanel from "./components/SidePanel";
 import LogFeed from "./components/LogFeed";
 import Reveal from "./components/Reveal";
@@ -158,6 +159,8 @@ export default function App() {
               </Reveal>
             </div>
           </div>
+
+          <FieldManual />
         </section>
 
         {/* ============ DOC SECTIONS ============ */}

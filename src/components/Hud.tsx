@@ -4,6 +4,7 @@ import { BoltOffIcon, CoinIcon, SproutIcon } from "./icons";
 
 const NAV = [
   { href: "#patch", label: "The Patch" },
+  { href: "#manual", label: "Field Manual" },
   { href: "#design", label: "Design Ledger" },
   { href: "#systems", label: "Deeper Systems" },
   { href: "#tech", label: "Under the Hood" },
