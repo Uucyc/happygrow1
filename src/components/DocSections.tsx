@@ -1,5 +1,5 @@
-import type { Action } from "../game/engine";
-import { wipeSave } from "../game/engine";
+import type { Action, GameState, Season, Weather } from "../game/engine";
+import { DAYS_PER_SEASON, EGG_PRICE, EGG_TICKS, RECIPES, REP_TIERS, repTierOf, SEASONS, seasonForDay, WEATHERS, wipeSave } from "../game/engine";
 import Reveal from "./Reveal";
 import { BoltOffIcon, CalendarIcon, ChipIcon, DropIcon, FlameIcon, MoonIcon, ScrollIcon, SproutIcon, StallIcon } from "./icons";
 
@@ -127,6 +127,212 @@ export function DesignLedger() {
   );
 }
 
+/* ------------------------------------------------ DEEPER SYSTEMS */
+
+const SEASON_KEYS: Season[] = ["spring", "summer", "autumn", "winter"];
+const WEATHER_KEYS: Weather[] = ["sunny", "rainy", "cloudy"];
+
+export function SystemsSection({ state }: { state: GameState }) {
+  const season = seasonForDay(state.day);
+  const dayInSeason = ((state.day - 1) % DAYS_PER_SEASON) + 1;
+  const tier = repTierOf(state.rep);
+  const nextTier = REP_TIERS.find((t) => t.min > state.rep);
+  const shelfCount = RECIPES.reduce((n, r) => n + state.processed[r.id], 0);
+
+  return (
+    <section id="systems" className="scroll-mt-24 border-y border-moss-800 bg-moss-900/40 py-20">
+      <Reveal>
+        <SectionHead
+          kicker="§2 · the brief's back half"
+          title={<>Deeper systems, <span className="text-ember-400">already germinating</span></>
+          }
+          blurb="The brief promised more than dirt: seasons, weather, reputations, animals and processing. All five now run in the prototype above — this page just explains the numbers."
+        />
+      </Reveal>
+
+      <div className="grid gap-4 lg:grid-cols-12">
+        {/* SEASONS */}
+        <Reveal className="lg:col-span-7" delay={60}>
+          <div className="panel h-full p-6">
+            <div className="mb-4 flex items-center gap-2 text-moss-400">
+              <CalendarIcon className="h-6 w-6" />
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-widest">System 05 — Season cycle</span>
+              <span className="ml-auto font-mono text-[11px] text-moss-400">{DAYS_PER_SEASON} days per season</span>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              {SEASON_KEYS.map((k) => {
+                const sd = SEASONS[k];
+                const active = k === season;
+                return (
+                  <div
+                    key={k}
+                    className={`relative rounded-xl border p-3 text-center transition-all duration-300 ${
+                      active
+                        ? "-translate-y-1 border-sun-500/70 bg-moss-800 shadow-[0_10px_26px_-14px_rgba(245,195,77,0.6)]"
+                        : "border-moss-700 bg-moss-850 hover:-translate-y-0.5 hover:border-moss-500"
+                    }`}
+                  >
+                    {active && (
+                      <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-md border border-sun-500/70 bg-moss-900 px-1.5 font-mono text-[9px] font-bold uppercase tracking-wider text-sun-300">
+                        you are here
+                      </span>
+                    )}
+                    <span className="block text-3xl">{sd.emoji}</span>
+                    <span className="mt-1 block font-display text-sm font-semibold text-moss-100">{sd.name}</span>
+                    <span className="mt-1 block font-mono text-[10px] leading-snug text-moss-400">
+                      growth ×{sd.growth.toFixed(2)}
+                      <br />
+                      yield ×{sd.yieldMult.toFixed(2)} · night ×{sd.nightMult.toFixed(2)}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="mt-4">
+              <div className="mb-1 flex justify-between font-mono text-[11px] text-moss-400">
+                <span>{SEASONS[season].emoji} {SEASONS[season].name} progress</span>
+                <span>day {dayInSeason}/{DAYS_PER_SEASON}</span>
+              </div>
+              <div className="h-2 overflow-hidden rounded-full bg-moss-950/70">
+                <span className="block h-full rounded-full bg-gradient-to-r from-leaf-400 to-sun-400 transition-all duration-700" style={{ width: `${(dayInSeason / DAYS_PER_SEASON) * 100}%` }} />
+              </div>
+            </div>
+            <p className="mt-3 font-mono text-[11px] italic text-moss-400">bot mapping: a scheduler flips the season column and posts one “🍂 Autumn arrives…” message — never spam.</p>
+          </div>
+        </Reveal>
+
+        {/* WEATHER */}
+        <Reveal className="lg:col-span-5" delay={120}>
+          <div className="panel h-full p-6">
+            <div className="mb-4 flex items-center gap-2 text-moss-400">
+              <DropIcon className="h-6 w-6" />
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-widest">System 06 — Daily weather</span>
+            </div>
+            <ul className="space-y-2">
+              {WEATHER_KEYS.map((k) => {
+                const wd = WEATHERS[k];
+                const active = k === state.weather;
+                return (
+                  <li
+                    key={k}
+                    className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-all ${
+                      active ? "border-aqua-500/60 bg-aqua-500/10" : "border-moss-700 bg-moss-850"
+                    }`}
+                  >
+                    <span className="text-2xl">{wd.emoji}</span>
+                    <div className="flex-1">
+                      <p className="text-sm font-extrabold text-moss-100">
+                        {wd.name}
+                        {active && <span className="ml-2 rounded-md bg-aqua-500/20 px-1.5 py-0.5 font-mono text-[9.5px] font-bold uppercase text-aqua-300">today</span>}
+                      </p>
+                      <p className="text-[11.5px] text-moss-400">
+                        {k === "rainy" ? "Growth ×1.15 · rain auto-waters every bone-dry plot (counts as the first sip!)" : k === "sunny" ? "Growth ×1.05 · the scarecrow gets a tan line." : "Growth ×0.90 · crops philosophize."}
+                      </p>
+                    </div>
+                    <span className="font-mono text-xs font-bold text-aqua-300">×{wd.growth.toFixed(2)}</span>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="mt-3 font-mono text-[11px] italic text-moss-400">bot mapping: rolled once per game-day; the farm menu header shows today's icon.</p>
+          </div>
+        </Reveal>
+
+        {/* REPUTATION */}
+        <Reveal className="lg:col-span-5" delay={80}>
+          <div className="panel h-full p-6">
+            <div className="mb-4 flex items-center gap-2 text-moss-400">
+              <ScrollIcon className="h-6 w-6" />
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-widest">System 07 — Town reputation</span>
+              <span className="ml-auto font-mono text-[11px] text-sun-300">you: {state.rep}/100</span>
+            </div>
+            <ul className="space-y-2">
+              {REP_TIERS.map((t) => {
+                const active = t.name === tier.name;
+                return (
+                  <li
+                    key={t.name}
+                    className={`rounded-xl border px-3 py-2.5 transition-all ${
+                      active ? "border-sun-500/60 bg-sun-500/10" : "border-moss-700 bg-moss-850"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className={`text-sm font-extrabold ${active ? "text-sun-300" : "text-moss-100"}`}>⭐ {t.name}</span>
+                      {active && <span className="rounded-md bg-sun-500/20 px-1.5 py-0.5 font-mono text-[9.5px] font-bold uppercase text-sun-300">current</span>}
+                      <span className="ml-auto font-mono text-[11px] text-moss-400">{t.min}+ rep</span>
+                    </div>
+                    <p className="mt-0.5 font-mono text-[11px] text-moss-400">
+                      market ×{t.priceBonus.toFixed(2)}{t.nightRiskMod ? ` · night risk ${t.nightRiskMod}%` : ""}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="mt-3">
+              <div className="mb-1 flex justify-between font-mono text-[11px] text-moss-400">
+                <span>{nextTier ? `next: “${nextTier.name}” at ${nextTier.min}` : "max tier — the mayor waves at you"}</span>
+              </div>
+              <div className="h-2 overflow-hidden rounded-full bg-moss-950/70">
+                <span className="block h-full rounded-full bg-gradient-to-r from-sun-500 to-sun-300 transition-all duration-700" style={{ width: `${state.rep}%` }} />
+              </div>
+            </div>
+            <p className="mt-3 font-mono text-[11px] italic text-moss-400">earned by harvesting, selling, quests — yes, even night deals. The town forgets slowly.</p>
+          </div>
+        </Reveal>
+
+        {/* ANIMALS + PROCESSING */}
+        <Reveal className="lg:col-span-7" delay={140}>
+          <div className="flex h-full flex-col gap-4">
+            <div className="panel flex-1 p-6">
+              <div className="mb-3 flex items-center gap-2 text-moss-400">
+                <StallIcon className="h-6 w-6" />
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-widest">System 08 — Animals: the coop</span>
+                <span className="ml-auto font-mono text-[11px] text-moss-300">live: 🐔{state.hens} · 🥚{state.eggs}</span>
+              </div>
+              <div className="grid gap-2 sm:grid-cols-3">
+                {[
+                  ["🐔", "Hire up to 3 hens", "120🪙, then 180🪙, then 240🪙. Escalating, like all good livestock."],
+                  ["⏳", `Clutch every ${EGG_TICKS}s`, "Pure idle: eggs accrue while the player is offline."],
+                  ["🥚", `Eggs sell for ${EGG_PRICE}🪙`, "Plus +2 reputation each sale. The hens lobby for better feed."],
+                ].map(([e, t, d]) => (
+                  <div key={t} className="rounded-xl border border-moss-700 bg-moss-850 p-3 transition-all hover:-translate-y-0.5 hover:border-sun-500/50">
+                    <span className="text-2xl">{e}</span>
+                    <p className="mt-1 text-[13px] font-extrabold text-moss-100">{t}</p>
+                    <p className="mt-0.5 text-[11.5px] leading-snug text-moss-400">{d}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="panel flex-1 p-6">
+              <div className="mb-3 flex items-center gap-2 text-moss-400">
+                <FlameIcon className="h-6 w-6" />
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-widest">System 09 — Processing shed</span>
+                <span className="ml-auto font-mono text-[11px] text-moss-300">your shelf: {shelfCount} good{shelfCount === 1 ? "" : "s"}</span>
+              </div>
+              <ul className="space-y-1.5">
+                {RECIPES.map((r) => (
+                  <li key={r.id} className="flex items-center gap-2.5 rounded-lg border border-moss-700 bg-moss-850 px-3 py-2 font-mono text-[12px] font-semibold text-moss-200 transition-colors hover:border-ember-500/50">
+                    <span>{r.emoji}</span>
+                    <span>
+                      {r.need}×{r.from === "carrot" ? "🥕" : r.from === "tomato" ? "🍅" : "🌻"} → 1× {r.name}
+                    </span>
+                    <span className="ml-auto text-sun-300">{r.price}🪙 base</span>
+                    <span className="rounded-md bg-leaf-500/15 px-1.5 py-0.5 text-[10px] font-bold text-leaf-300">
+                      +{Math.round(((r.price - (r.from === "carrot" ? 66 : r.from === "tomato" ? 150 : 252)) / (r.from === "carrot" ? 66 : r.from === "tomato" ? 150 : 252)) * 100)}% vs raw
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 font-mono text-[11px] italic text-moss-400">bot mapping: “🐔 Coop” and “🛖 Shed” reply-keyboard tabs; clutches & season flips run on the aiogram scheduler.</p>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
 /* ------------------------------------------------ TECH */
 
 const TREE = `happygrow-bot/
@@ -149,7 +355,7 @@ export function TechSection() {
     <section id="tech" className="scroll-mt-24 border-y border-moss-800 bg-moss-900/40 py-20">
       <Reveal>
         <SectionHead
-          kicker="§2 · under the hood"
+          kicker="§3 · under the hood"
           title={<>Boring stack, <span className="text-leaf-300">deliberately</span></>}
           blurb="A Telegram bot needs exactly three things to be great: fast handlers, a durable little database, and personality. The stack stays tiny until players say otherwise."
         />
@@ -240,24 +446,24 @@ aiosqlite>=0.19.0`}
 
 const SPRINTS = [
   {
-    tag: "S1 · in the oven now", tone: "border-leaf-500/60 text-leaf-300 bg-leaf-500/10",
+    tag: "S1 · ✅ shipped", tone: "border-leaf-500/60 text-leaf-300 bg-leaf-500/10",
     title: "Core loop",
     items: ["Plant / water / fertilize / harvest", "SQLite player & plot tables", "Reply-keyboard main menu", "Growth timers + first-watering boost"],
   },
   {
-    tag: "S2 · sketched", tone: "border-sun-500/60 text-sun-300 bg-sun-500/10",
+    tag: "S2 · ✅ shipped", tone: "border-sun-500/60 text-sun-300 bg-sun-500/10",
     title: "Economy & expansion",
     items: ["Wobbling market prices", "Plot unlocks + XP levels", "Town Ledger quests", "Satchel & sell flows"],
   },
   {
-    tag: "S3 · planned", tone: "border-night-500/60 text-night-300 bg-night-500/10",
+    tag: "S3 · ✅ shipped", tone: "border-night-500/60 text-night-300 bg-night-500/10",
     title: "Night stall & reputation",
-    items: ["Fictional-strain deals + heat meter", "Inspector Fig confiscation comedy", "Reputations that actually matter", "Quest chains with consequences"],
+    items: ["Fictional-strain deals + heat meter", "Inspector Fig confiscation comedy", "Reputation tiers move market prices", "Quest rewards feed the loop"],
   },
   {
-    tag: "S4 · daydreaming", tone: "border-aqua-500/60 text-aqua-300 bg-aqua-500/10",
+    tag: "S4 · 🚧 playable in this prototype", tone: "border-aqua-500/60 text-aqua-300 bg-aqua-500/10",
     title: "Seasons & critters",
-    items: ["Seasons shift growth rates", "Weather events (frost! heatwave!)", "Animals & processing (jam economy)", "Optional images, if the VPS behaves"],
+    items: ["Season cycle shifts growth, yield & night prices", "Daily weather (rain even waters for you)", "The coop: idle eggs, unionized hens", "Processing shed: 3 raw → 1 artisanal"],
   },
 ];
 
@@ -266,9 +472,9 @@ export function SprintSection() {
     <section id="sprints" className="scroll-mt-24 py-20">
       <Reveal>
         <SectionHead
-          kicker="§3 · dev plan"
+          kicker="§4 · dev plan"
           title={<>Small sprints, <span className="text-aqua-300">shippable slices</span></>}
-          blurb="Each sprint ends with a bot you can actually talk to. The prototype on this page is a playable spec for Sprints 1–2."
+          blurb="Each sprint ends with a bot you can actually talk to. The prototype at the top of this page is now a playable spec for all four sprints."
         />
       </Reveal>
 

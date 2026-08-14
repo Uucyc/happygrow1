@@ -1,15 +1,17 @@
 import { useState } from "react";
 import type { Action, CropId, GameState } from "../game/engine";
-import { CROPS, CROP_LIST, nightRiskPct, QUESTS } from "../game/engine";
+import { CROPS, CROP_LIST, dayUnitPrice, nightRiskPct, nightUnitPrice, processedPrice, QUESTS, RECIPES, repTierOf } from "../game/engine";
 import { CheckIcon, FlameIcon, MoonIcon, SackIcon, StallIcon, TrendDownIcon, TrendUpIcon } from "./icons";
 
 type Tab = "satchel" | "market" | "night";
 
 export default function SidePanel({ state, dispatch }: { state: GameState; dispatch: React.Dispatch<Action> }) {
   const [tab, setTab] = useState<Tab>("market");
-  const risk = nightRiskPct(state.heat);
+  const risk = nightRiskPct(state.heat, state.rep);
   const dayCrops = CROP_LIST.filter((c) => !c.black);
-  const giggleUnit = Math.round(CROPS.giggle.nightBase * state.mults.giggle);
+  const giggleUnit = nightUnitPrice(state);
+  const tier = repTierOf(state.rep);
+  const shelfCount = RECIPES.reduce((n, r) => n + state.processed[r.id], 0);
 
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
     { id: "satchel", label: "Satchel", icon: <SackIcon className="h-4 w-4" /> },
@@ -50,8 +52,23 @@ export default function SidePanel({ state, dispatch }: { state: GameState; dispa
                 <span className="font-mono text-sm font-semibold text-moss-300">×{state.satchel[c.id]}</span>
               </li>
             ))}
+            <li className="flex items-center gap-3 rounded-lg border border-sun-500/30 bg-moss-850 px-3 py-2">
+              <span className="text-xl">🥚</span>
+              <span className="flex-1 text-sm font-bold text-moss-100">Coop eggs</span>
+              <span className="font-mono text-sm font-semibold text-moss-300">×{state.eggs}</span>
+            </li>
+            {shelfCount > 0 && (
+              <li className="rounded-lg border border-ember-500/30 bg-moss-850 px-3 py-2">
+                {RECIPES.filter((r) => state.processed[r.id] > 0).map((r) => (
+                  <span key={r.id} className="mr-3 inline-flex items-center gap-1 text-sm font-bold text-moss-100">
+                    {r.emoji} <span className="font-mono text-xs text-moss-300">×{state.processed[r.id]}</span>
+                  </span>
+                ))}
+                <span className="ml-1 text-[11px] italic text-moss-400">pantry goods</span>
+              </li>
+            )}
             <li className="rounded-lg bg-moss-900/70 px-3 py-2 text-[11px] italic leading-relaxed text-moss-400">
-              Everything you harvest lands here. In the bot, this is your reply-keyboard “🧺 Satchel” menu.
+              Everything you harvest, collect and process lands here. In the bot, this is the “🧺 Satchel” reply-keyboard menu.
             </li>
           </ul>
         )}
@@ -60,7 +77,7 @@ export default function SidePanel({ state, dispatch }: { state: GameState; dispa
         {tab === "market" && (
           <div className="space-y-2">
             {dayCrops.map((c) => {
-              const unit = Math.round(c.basePrice * state.mults[c.id]);
+              const unit = dayUnitPrice(state, c.id);
               const up = state.mults[c.id] >= 1.03;
               const down = state.mults[c.id] <= 0.97;
               const have = state.satchel[c.id];
@@ -94,8 +111,43 @@ export default function SidePanel({ state, dispatch }: { state: GameState; dispa
                 </div>
               );
             })}
+
+            {/* pantry goods */}
+            <p className="pt-1 font-mono text-[10.5px] font-semibold uppercase tracking-widest text-ember-400">🛖 Pantry goods</p>
+            {RECIPES.map((r) => {
+              const stock = state.processed[r.id];
+              const unit = processedPrice(state, r);
+              return (
+                <div key={r.id} className="rounded-lg border border-moss-700 bg-moss-850 p-2.5">
+                  <div className="flex items-center gap-2">
+                    <span className="text-lg">{r.emoji}</span>
+                    <span className="text-sm font-bold text-moss-100">{r.name}</span>
+                    <span className="ml-auto font-mono text-sm font-semibold tabular-nums text-moss-300">{unit}🪙</span>
+                  </div>
+                  <div className="mt-2 flex gap-1.5">
+                    <span className="flex-1 rounded-md bg-moss-900 px-2 py-1.5 text-center font-mono text-[11px] text-moss-300">shelf {stock}</span>
+                    <button
+                      disabled={stock < 1}
+                      onClick={() => dispatch({ type: "sellProcessed", recipe: r.id, qty: 1 })}
+                      className="flex-1 rounded-md border border-leaf-500/50 bg-leaf-500/10 py-1.5 text-[11px] font-extrabold text-leaf-300 transition-all hover:bg-leaf-500/25 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      Sell 1
+                    </button>
+                    <button
+                      disabled={stock < 1}
+                      onClick={() => dispatch({ type: "sellProcessed", recipe: r.id, qty: stock })}
+                      className="flex-1 rounded-md border border-sun-500/50 bg-sun-500/10 py-1.5 text-[11px] font-extrabold text-sun-300 transition-all hover:bg-sun-500/25 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      All ({stock})
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+
             <p className="rounded-lg border border-dashed border-moss-600 px-3 py-2 text-center text-[11px] italic text-moss-400">
               🌿 Giggleweed? The daytime market has never seen it. Nope. Not here. Try after dark.
+              <br />⭐ Reputation “{tier.name}” pays ×{tier.priceBonus.toFixed(2)} on everything above.
             </p>
           </div>
         )}
@@ -126,6 +178,11 @@ export default function SidePanel({ state, dispatch }: { state: GameState; dispa
                     style={{ width: `${risk}%` }}
                   />
                 </div>
+                {tier.nightRiskMod !== 0 && (
+                  <p className="mt-1 text-right font-mono text-[10.5px] text-moss-400">
+                    ⭐ “{tier.name}” reputation lowers risk by {Math.abs(tier.nightRiskMod)}% — even Fig likes you.
+                  </p>
+                )}
               </div>
 
               <div className="mt-3 flex gap-1.5">
@@ -147,7 +204,7 @@ export default function SidePanel({ state, dispatch }: { state: GameState; dispa
             </div>
             <p className="text-[11px] italic leading-relaxed text-moss-400">
               High price, real risk, zero actual crime — every deal can go sideways to Inspector Fig's bicycle.
-              Heat cools over time. All of this is comedy fiction in a made-up country.
+              Winter scarcity pays +35%. Heat cools over time. All of this is comedy fiction in a made-up country.
             </p>
           </div>
         )}

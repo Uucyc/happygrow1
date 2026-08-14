@@ -5,7 +5,7 @@ import Farm from "./components/Farm";
 import SidePanel from "./components/SidePanel";
 import LogFeed from "./components/LogFeed";
 import Reveal from "./components/Reveal";
-import { DesignLedger, Footer, SprintSection, TechSection } from "./components/DocSections";
+import { DesignLedger, Footer, SprintSection, SystemsSection, TechSection } from "./components/DocSections";
 import { DropIcon, FlaskIcon, SproutIcon, StallIcon } from "./components/icons";
 
 interface Mote {
@@ -101,14 +101,18 @@ export default function App() {
               </h1>
               <p className="mt-4 max-w-xl text-[15px] font-semibold leading-relaxed text-moss-300">
                 A cozy farming RPG that lives <em className="text-moss-100">entirely inside a Telegram chat</em> — plant, water,
-                over-fertilize, apologize to the soil, and maybe slip behind the night stall. This page is the design brief,{" "}
-                <span className="text-leaf-300">and it's playable</span>. The patch below runs the locked rules for real.
+                over-fertilize, apologize to the soil, ride out the seasons, hire unionized hens, and maybe slip behind the night
+                stall. This page is the design brief, <span className="text-leaf-300">and it's playable</span> — every locked rule
+                and every deeper system runs for real in the patch below.
               </p>
               <div className="mt-4 flex flex-wrap gap-1.5">
                 {[
                   ["⚡ no energy bar", "border-moss-600 text-moss-300"],
                   ["💧 watering curve", "border-aqua-500/50 text-aqua-300"],
                   ["🧪 burn risk", "border-ember-500/50 text-ember-400"],
+                  ["🌦️ seasons & weather", "border-sun-500/50 text-sun-300"],
+                  ["🐔 coop + 🛖 shed", "border-ember-500/50 text-ember-400"],
+                  ["⭐ town reputation", "border-sun-500/50 text-sun-300"],
                   ["🌙 comedic night stall", "border-night-500/50 text-night-300"],
                 ].map(([label, tone]) => (
                   <span key={label} className={`rounded-md border bg-moss-900/70 px-2.5 py-1 font-mono text-[11px] font-semibold ${tone}`}>
@@ -158,6 +162,7 @@ export default function App() {
 
         {/* ============ DOC SECTIONS ============ */}
         <DesignLedger />
+        <SystemsSection state={state} />
         <TechSection />
         <SprintSection />
       </main>

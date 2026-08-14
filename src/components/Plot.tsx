@@ -1,16 +1,24 @@
-import type { Action, PlotState } from "../game/engine";
-import { CROPS, UNLOCK_COSTS } from "../game/engine";
+import type { Action, PlotState, Season } from "../game/engine";
+import { CROPS, SEASONS, UNLOCK_COSTS } from "../game/engine";
 import { LockIcon, SproutIcon } from "./icons";
 
 interface Props {
   plot: PlotState;
   index: number;
   coins: number;
+  season: Season;
   dispatch: React.Dispatch<Action>;
   onPlant: (index: number) => void;
 }
 
-export default function Plot({ plot, index, coins, dispatch, onPlant }: Props) {
+const STAGE_BG: Record<Season, string> = {
+  spring: "radial-gradient(120% 100% at 50% 0%, #2a4a33 0%, #16291c 72%)",
+  summer: "radial-gradient(120% 100% at 50% 0%, #35522b 0%, #1a2b16 72%)",
+  autumn: "radial-gradient(120% 100% at 50% 0%, #3d3d24 0%, #1c2415 72%)",
+  winter: "radial-gradient(120% 100% at 50% 0%, #22343d 0%, #14212a 72%)",
+};
+
+export default function Plot({ plot, index, coins, season, dispatch, onPlant }: Props) {
   const def = plot.crop ? CROPS[plot.crop] : null;
   const ready = !!def && !plot.burnt && plot.progress >= 100;
   const overwatered = !!plot.crop && plot.water >= 3;
@@ -66,8 +74,12 @@ export default function Plot({ plot, index, coins, dispatch, onPlant }: Props) {
         </span>
       </div>
 
-      {/* stage visual */}
-      <div className="relative mx-2.5 mt-1 grid h-28 place-items-center overflow-hidden rounded-lg bg-[radial-gradient(120%_100%_at_50%_0%,#22402b_0%,#16291c_70%)] sm:h-32">
+      {/* stage visual — tinted by season */}
+      <div
+        className="relative mx-2.5 mt-1 grid h-28 place-items-center overflow-hidden rounded-lg sm:h-32"
+        style={{ background: STAGE_BG[season] }}
+        title={plot.unlocked ? `${SEASONS[season].emoji} ${SEASONS[season].name}: ${SEASONS[season].blurb}` : undefined}
+      >
         {ready && <span className="anim-glow absolute h-20 w-20 rounded-full bg-sun-400/25 blur-xl" aria-hidden />}
         {plot.burnt && <span className="absolute h-20 w-20 rounded-full bg-tomato-500/20 blur-xl" aria-hidden />}
 

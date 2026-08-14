@@ -170,6 +170,38 @@ body {
   transform: none;
 }
 
+/* ---------- weather overlays ---------- */
+@keyframes rainFall {
+  from { background-position: 0 0; }
+  to { background-position: -120px 260px; }
+}
+.rain-overlay {
+  background-image: repeating-linear-gradient(
+    112deg,
+    rgba(154, 220, 242, 0.16) 0px,
+    rgba(154, 220, 242, 0.16) 1px,
+    transparent 1px,
+    transparent 13px
+  );
+  animation: rainFall 0.85s linear infinite;
+}
+.snow-overlay {
+  background-image: radial-gradient(rgba(233, 242, 228, 0.55) 1px, transparent 1.7px);
+  background-size: 28px 28px;
+  animation: rainFall 7s linear infinite;
+}
+@keyframes peck {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  42% { transform: translateY(2px) rotate(7deg); }
+  58% { transform: translateY(5px) rotate(-5deg); }
+  72% { transform: translateY(1px) rotate(3deg); }
+}
+.anim-peck {
+  animation: peck 2.6s ease-in-out infinite;
+  transform-origin: 50% 85%;
+  display: inline-block;
+}
+
 /* ---------- misc ---------- */
 .xp-shimmer {
   background-image: linear-gradient(100deg, #6fbf44 30%, #b7e581 50%, #6fbf44 70%);

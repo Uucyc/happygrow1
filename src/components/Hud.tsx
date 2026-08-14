@@ -1,10 +1,11 @@
-import { TICKS_PER_DAY, xpNeed, type GameState } from "../game/engine";
+import { REP_TIERS, repTierOf, SEASONS, seasonForDay, TICKS_PER_DAY, WEATHERS, xpNeed, type GameState } from "../game/engine";
 import { useCountUp } from "../game/useGame";
 import { BoltOffIcon, CoinIcon, SproutIcon } from "./icons";
 
 const NAV = [
   { href: "#patch", label: "The Patch" },
   { href: "#design", label: "Design Ledger" },
+  { href: "#systems", label: "Deeper Systems" },
   { href: "#tech", label: "Under the Hood" },
   { href: "#sprints", label: "Sprints" },
 ];
@@ -13,6 +14,10 @@ export default function Hud({ state }: { state: GameState }) {
   const coins = useCountUp(state.coins);
   const pct = Math.min(100, Math.round((state.xpInto / xpNeed(state.level)) * 100));
   const isDay = state.tick % TICKS_PER_DAY < TICKS_PER_DAY / 2;
+  const season = SEASONS[seasonForDay(state.day)];
+  const weather = WEATHERS[state.weather];
+  const tier = repTierOf(state.rep);
+  const nextTier = REP_TIERS.find((t) => t.min > state.rep);
 
   return (
     <header className="sticky top-0 z-40 border-b border-moss-700/70 bg-moss-950/85 backdrop-blur-md">
@@ -31,24 +36,51 @@ export default function Hud({ state }: { state: GameState }) {
             <a
               key={n.href}
               href={n.href}
-              className="rounded-lg px-3 py-1.5 text-sm font-bold text-moss-300 transition-colors hover:bg-moss-800 hover:text-moss-100"
+              className="rounded-lg px-2.5 py-1.5 text-sm font-bold text-moss-300 transition-colors hover:bg-moss-800 hover:text-moss-100"
             >
               {n.label}
             </a>
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2 sm:gap-3">
+        <div className="ml-auto flex items-center gap-2 sm:gap-2.5">
+          {/* day + season + weather */}
           <span
             className="hidden items-center gap-1.5 rounded-lg border border-moss-700 bg-moss-850 px-2.5 py-1.5 text-xs font-bold text-moss-200 md:flex"
-            title="Every Telegram message counts"
+            title={`${season.name}: ${season.blurb} · Weather: ${weather.name} (growth ×${weather.growth.toFixed(2)})`}
           >
             <span className="text-base leading-none">{isDay ? "☀️" : "🌙"}</span>
             Day {state.day}
+            <span className="text-moss-500">·</span>
+            <span className="text-sm leading-none">{season.emoji}</span>
+            <span className="text-sm leading-none">{weather.emoji}</span>
           </span>
 
+          {/* reputation */}
           <span
-            className="hidden items-center gap-1.5 rounded-lg border border-moss-700 bg-moss-850 px-2.5 py-1.5 text-xs font-bold text-moss-300 line-through decoration-tomato-400/70 decoration-2 sm:flex"
+            className="hidden items-center gap-1.5 rounded-lg border border-sun-500/30 bg-moss-850 px-2.5 py-1.5 text-xs font-bold text-moss-200 xl:flex"
+            title={nextTier ? `Rep ${state.rep}/100 · next tier “${nextTier.name}” at ${nextTier.min} (prices ×${nextTier.priceBonus.toFixed(2)})` : `Rep maxed — “${tier.name}”`}
+          >
+            ⭐
+            <span className="text-sun-300">{tier.name}</span>
+            <span className="block h-2 w-14 overflow-hidden rounded-full border border-moss-700 bg-moss-900">
+              <span className="block h-full rounded-full bg-gradient-to-r from-sun-500 to-sun-300 transition-all duration-500" style={{ width: `${state.rep}%` }} />
+            </span>
+          </span>
+
+          {/* coop */}
+          {(state.hens > 0 || state.eggs > 0) && (
+            <span
+              className="hidden items-center gap-1 rounded-lg border border-moss-700 bg-moss-850 px-2 py-1.5 font-mono text-xs font-bold text-moss-200 sm:flex"
+              title={`${state.hens} hen(s), ${state.eggs} egg(s) in the coop`}
+            >
+              🐔{state.hens} <span className="text-moss-500">·</span> 🥚{state.eggs}
+            </span>
+          )}
+
+          {/* locked decision: no energy */}
+          <span
+            className="hidden items-center gap-1.5 rounded-lg border border-moss-700 bg-moss-850 px-2 py-1.5 text-xs font-bold text-moss-300 line-through decoration-tomato-400/70 decoration-2 2xl:flex"
             title="Locked decision: HappyGrow has NO energy system. Timers, care and greed do the work."
           >
             <BoltOffIcon className="h-4 w-4" />
@@ -62,7 +94,7 @@ export default function Hud({ state }: { state: GameState }) {
 
           <div className="hidden items-center gap-2 sm:flex" title={`${state.xpInto}/${xpNeed(state.level)} XP to level ${state.level + 1}`}>
             <span className="font-display text-xs font-semibold text-leaf-300">Lv {state.level}</span>
-            <span className="block h-2.5 w-20 overflow-hidden rounded-full border border-moss-700 bg-moss-900">
+            <span className="block h-2.5 w-16 overflow-hidden rounded-full border border-moss-700 bg-moss-900">
               <span className="xp-shimmer block h-full rounded-full transition-all duration-500" style={{ width: `${pct}%` }} />
             </span>
           </div>
