@@ -1,0 +1,213 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fredoka", "Nunito", ui-rounded, sans-serif;
+  --font-body: "Nunito", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-moss-950: #0c1810;
+  --color-moss-900: #112116;
+  --color-moss-850: #152819;
+  --color-moss-800: #1b3121;
+  --color-moss-700: #26422d;
+  --color-moss-600: #34563d;
+  --color-moss-500: #4a6f52;
+  --color-moss-400: #6f9273;
+  --color-moss-300: #9db59b;
+  --color-moss-200: #c4d6bf;
+  --color-moss-100: #e9f2e4;
+
+  --color-leaf-500: #6fbf44;
+  --color-leaf-400: #8fd14f;
+  --color-leaf-300: #b7e581;
+
+  --color-sun-500: #eaa932;
+  --color-sun-400: #f5c34d;
+  --color-sun-300: #ffd97a;
+
+  --color-aqua-500: #38a8d0;
+  --color-aqua-400: #5fc6e8;
+  --color-aqua-300: #9adcf2;
+
+  --color-tomato-500: #d94f40;
+  --color-tomato-400: #ef6a5a;
+
+  --color-ember-500: #e8874a;
+  --color-ember-400: #f2a06b;
+
+  --color-night-500: #c74f92;
+  --color-night-400: #e86fb4;
+  --color-night-300: #f5a3d2;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-moss-950);
+  color: var(--color-moss-100);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+}
+
+::selection {
+  background: #8fd14f55;
+  color: #f2ffe8;
+}
+
+/* ---------- scrollbar ---------- */
+.nice-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+.nice-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.nice-scroll::-webkit-scrollbar-thumb {
+  background: #34563d;
+  border-radius: 99px;
+}
+.nice-scroll::-webkit-scrollbar-thumb:hover {
+  background: #4a6f52;
+}
+
+/* ---------- ambient field texture ---------- */
+.field-rows {
+  background-image: repeating-linear-gradient(
+    112deg,
+    transparent 0px,
+    transparent 54px,
+    rgba(143, 209, 79, 0.03) 54px,
+    rgba(143, 209, 79, 0.03) 56px
+  );
+}
+.soil-speck {
+  background-image: radial-gradient(rgba(0, 0, 0, 0.4) 1px, transparent 1.4px);
+  background-size: 8px 8px;
+}
+
+/* ---------- panels ---------- */
+.panel {
+  background: linear-gradient(165deg, #182c1e 0%, #12241a 100%);
+  border: 1px solid #2b4632;
+  border-radius: 14px;
+  box-shadow: 0 12px 32px -18px rgba(0, 0, 0, 0.7);
+}
+.panel-night {
+  background: linear-gradient(165deg, #251529 0%, #170f1e 100%);
+  border: 1px solid #4b2b49;
+  border-radius: 14px;
+  box-shadow: 0 12px 32px -18px rgba(40, 0, 40, 0.8);
+}
+
+/* ---------- keyframes ---------- */
+@keyframes sway {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(5deg) translateY(-2px); }
+}
+@keyframes popIn {
+  0% { transform: scale(0.5); opacity: 0; }
+  60% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes msgIn {
+  0% { transform: translateY(10px) scale(0.98); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+@keyframes glowPulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.9); }
+  50% { opacity: 0.9; transform: scale(1.12); }
+}
+@keyframes readyBounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-7px) scale(1.06); }
+}
+@keyframes driftUp {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  12% { opacity: var(--po, 0.5); }
+  88% { opacity: var(--po, 0.5); }
+  100% { transform: translate3d(var(--dx, 20px), -105vh, 0); opacity: 0; }
+}
+@keyframes toastUp {
+  0% { transform: translateY(24px) scale(0.94); opacity: 0; }
+  12% { transform: translateY(0) scale(1); opacity: 1; }
+  86% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-14px) scale(0.96); opacity: 0; }
+}
+@keyframes tickerFlash {
+  0% { background: #f5c34d2e; }
+  100% { background: transparent; }
+}
+@keyframes wobble {
+  0%, 100% { transform: rotate(-1.2deg); }
+  50% { transform: rotate(1.2deg); }
+}
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.anim-sway { animation: sway 3.2s ease-in-out infinite; transform-origin: 50% 90%; }
+.anim-pop { animation: popIn 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.anim-msg { animation: msgIn 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.anim-glow { animation: glowPulse 1.7s ease-in-out infinite; }
+.anim-ready { animation: readyBounce 1.4s ease-in-out infinite; }
+.anim-toast { animation: toastUp 3.4s cubic-bezier(0.2, 0.9, 0.3, 1.1) both; }
+.anim-wobble { animation: wobble 5s ease-in-out infinite; }
+.anim-flash { animation: tickerFlash 0.9s ease-out both; }
+
+.droop { transform: rotate(9deg); filter: saturate(0.55) brightness(0.85); }
+.scorched { filter: grayscale(0.9) brightness(0.7); }
+
+/* ---------- scroll reveal ---------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.reveal-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- weather overlays ---------- */
+@keyframes rainFall {
+  from { background-position: 0 0; }
+  to { background-position: -120px 260px; }
+}
+.rain-overlay {
+  background-image: repeating-linear-gradient(
+    112deg,
+    rgba(154, 220, 242, 0.16) 0px,
+    rgba(154, 220, 242, 0.16) 1px,
+    transparent 1px,
+    transparent 13px
+  );
+  animation: rainFall 0.85s linear infinite;
+}
+.snow-overlay {
+  background-image: radial-gradient(rgba(233, 242, 228, 0.55) 1px, transparent 1.7px);
+  background-size: 28px 28px;
+  animation: rainFall 7s linear infinite;
+}
+@keyframes peck {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  42% { transform: translateY(2px) rotate(7deg); }
+  58% { transform: translateY(5px) rotate(-5deg); }
+  72% { transform: translateY(1px) rotate(3deg); }
+}
+.anim-peck {
+  animation: peck 2.6s ease-in-out infinite;
+  transform-origin: 50% 85%;
+  display: inline-block;
+}
+
+/* ---------- misc ---------- */
+.xp-shimmer {
+  background-image: linear-gradient(100deg, #6fbf44 30%, #b7e581 50%, #6fbf44 70%);
+  background-size: 200% 100%;
+  animation: shimmer 2.6s linear infinite;
+}
+.text-outline {
+  -webkit-text-stroke: 1px rgba(233, 242, 228, 0.14);
+}
